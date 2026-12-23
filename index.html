@@ -320,11 +320,11 @@
 
   <nav class="nav-wrap">
     <div class="nav-tabs" id="navTabs">
-      <button class="nav-tab active" data-tab="questions">📝 重点真题与大题 (17)</button>
+      <button class="nav-tab active" data-tab="questions">📝 重点真题与大题 (24)</button>
       <button class="nav-tab" data-tab="knowledge">📚 九章知识点精讲 (16专题)</button>
       <button class="nav-tab" data-tab="tools">🧮 控制字与译码互动工具</button>
       <button class="nav-tab" data-tab="blanks">✍️ 控制字与代码填空</button>
-      <button class="nav-tab" data-tab="quiz">🎯 考前易错速测 (18题)</button>
+      <button class="nav-tab" data-tab="quiz">🎯 考前易错速测 (28题)</button>
     </div>
   </nav>
 
@@ -1242,6 +1242,132 @@ XLAT
 ; 数据块传送：DS:SI -> ES:DI，CX=字数
 CLD
 REP MOVSW</code></pre>`
+      },
+      {
+        id: "j18", type: "简答题", tag: "第2章",
+        title: "8086 最小模式与最大模式的区别，以及基本读/写总线周期（T1~T4）逐拍动作",
+        answer: `
+          <ul class="clean-list">
+            <li><strong>模式切换引脚 <code>MN/MX#</code></strong>：接 <code>+5V</code> 为<strong>最小模式（单处理器）</strong>，8086 引脚直接输出 <code>M/IO#、RD#、WR#、ALE、DT/R#、DEN#、INTA#</code>，外配 3 片 74LS373 地址锁存器 + 2 片 74LS245 双向缓冲器；接 <code>GND</code> 为<strong>最大模式（多处理器）</strong>，CPU 输出 <code>S2#~S0#</code> 状态码由外部 <strong>8288 总线控制器</strong>译码生成总线控制信号。</li>
+            <li><strong>基本总线周期 T1~T4</strong>：
+              <br/>• <strong>T1</strong>：输出 20 位地址与 <code>BHE#</code>、<code>M/IO#</code>，发出 <code>ALE</code> 脉冲在其下降沿锁存地址；
+              <br/>• <strong>T2</strong>：撤地址，读周期 <code>AD15~AD0</code> 浮空且 <code>RD#=0</code>，写周期送数据且 <code>WR#=0</code>，<code>DEN#=0</code>；
+              <br/>• <strong>T3</strong>：传输数据并检测 <code>READY</code>，若慢速外设拉低 <code>READY</code> 则插入若干等待周期 <code>Tw</code>；
+              <br/>• <strong>T4</strong>：读周期前沿采样数据，随后撤销读写命令与数据选通，周期结束。</li>
+          </ul>`
+      },
+      {
+        id: "j19", type: "简答题", tag: "第6章",
+        title: "DMA（直接存储器存取）传输原理、总线申请过程（HOLD / HLDA）及与中断方式的区别",
+        answer: `
+          <ul class="clean-list">
+            <li><strong>DMA 原理</strong>：由专用 DMA 控制器（如 8237A）临时接管系统地址、数据与控制总线，<strong>绕开 CPU 直接在高速外设与主存之间成块传送数据</strong>。</li>
+            <li><strong>总线交接 4 步</strong>：① 外设向 DMAC 发 <code>DREQ</code>；② DMAC 向 8086 发总线请求 <code>HOLD=1</code>；③ 8086 在当前总线周期结束后让出总线（三态浮空）并回送 <code>HLDA=1</code>；④ DMAC 完成成块高速传送后撤销 <code>HOLD</code>，归还总线控制权。</li>
+            <li><strong>DMA vs 中断</strong>：中断每传 1 字节都要靠 CPU 执行指令（压栈/读入/存内存/弹栈），开销大；DMA 仅在块首尾由 CPU 初始化与收尾，传送期间完全不占用 CPU 指令周期，速率最高！</li>
+          </ul>`
+      },
+      {
+        id: "j20", type: "分析题", tag: "第2~3章",
+        title: "8086 运算标志位逐位判定实战（ADD / SUB / INC 后 CF、ZF、SF、OF、PF 全解析）",
+        prompt: `<p>设初始 <code>AL = 7AH</code>，<code>BL = 48H</code>，依次分析执行下列独立指令后 <code>AL</code> 与 <code>CF、ZF、SF、OF、PF</code> 的值：① <code>ADD AL, BL</code>；② <code>SUB AL, BL</code>；③ <code>ADD AL, 86H</code>；④ <code>INC AL</code>（原 <code>CF=1</code>）。</p>`,
+        answer: `
+          <ol class="clean-list">
+            <li><strong><code>ADD AL, BL</code>（<code>7AH + 48H = C2H</code> = <code>1100_0010B</code>）</strong>：无进位 <code>CF=0</code>；非零 <code>ZF=0</code>；最高位为 1 故 <code>SF=1</code>；两正数（+122 + +72）相加得负数故溢出 <strong><code>OF=1</code></strong>；低 8 位含 3 个 1（奇）故 <code>PF=0</code>。</li>
+            <li><strong><code>SUB AL, BL</code>（<code>7AH - 48H = 32H</code> = <code>0011_0010B</code>）</strong>：无借位 <code>CF=0</code>；<code>ZF=0</code>；<code>SF=0</code>；<code>OF=0</code>；含 3 个 1 故 <code>PF=0</code>。</li>
+            <li><strong><code>ADD AL, 86H</code>（<code>7AH + 86H = 100H → AL = 00H</code>）</strong>：产生最高位进位 <strong><code>CF=1</code></strong>；结果为 0 故 <strong><code>ZF=1</code></strong>；<code>SF=0</code>；异号相加绝不溢出故 <code>OF=0</code>；00H 含 0 个 1（偶）故 <strong><code>PF=1</code></strong>！</li>
+            <li><strong><code>INC AL</code>（<code>7AH → 7BH</code>）</strong>：<strong>重要考点：<code>INC/DEC</code> 绝不影响 <code>CF</code>！</strong>故 <code>CF</code> 仍保持原值 <code>1</code>；<code>ZF=0, SF=0, OF=0</code>；<code>7BH=0111_1011B</code> 含 6 个 1（偶）故 <code>PF=1</code>。</li>
+          </ol>`
+      },
+      {
+        id: "j21", type: "分析题", tag: "第7章",
+        title: "8253 级联分频设计：2MHz 输入时钟产生 0.5Hz 方波（超 65536 上限必考题型！）",
+        prompt: `<p>已知 8253 输入时钟 <code>CLK0 = 2MHz</code>，要求输出周期为 2 秒（即 <code>0.5Hz</code>）的对称方波，控制口地址 <code>43H</code>，通道 0/1 端口 <code>40H / 41H</code>。请设计硬件连接与初始化程序。</p>`,
+        answer: `
+          <p><strong>1）分频计算与硬件连接：</strong>总分频系数 <code>N = 2,000,000 / 0.5 = 4,000,000 &gt; 65536</code>，单通道无法完成，必须<strong>两级级联</strong>：把通道 0 的 <code>OUT0</code> 连接到通道 1 的 <code>CLK1</code>，<code>GATE0/GATE1</code> 均接 <code>+5V</code>。</p>
+          <p>拆分初值：通道 0 分频 <strong><code>N0 = 2000</code></strong>（方式 2 或 3，输出 1kHz），通道 1 分频 <strong><code>N1 = 2000</code></strong>（必须用<strong>方式 3 方波</strong>，输出 0.5Hz 对称方波！），总分频 = <code>2000 × 2000 = 4,000,000</code>。</p>
+          <pre><code>; 通道0：方式2（或3）、先低后高、二进制 -> 00 11 010 0 B = 34H
+MOV AL, 34H
+OUT 43H, AL
+MOV AX, 2000      ; 07D0H
+OUT 40H, AL       ; 先送低字节 D0H
+MOV AL, AH
+OUT 40H, AL       ; 再送高字节 07H
+
+; 通道1：方式3（方波）、先低后高、二进制 -> 01 11 011 0 B = 76H
+MOV AL, 76H
+OUT 43H, AL
+MOV AX, 2000
+OUT 41H, AL
+MOV AL, AH
+OUT 41H, AL</code></pre>`
+      },
+      {
+        id: "j22", type: "设计题", tag: "第5章",
+        title: "8086 16 位 RAM 扩展设计：用 2 片 62256（32K×8）构成 64KB 内存（起始地址 20000H）",
+        answer: `
+          <ol class="clean-list">
+            <li><strong>容量与芯片分组</strong>：<code>64KB = 32K 字</code>，需 2 片 62256：<strong>偶地址体（低体）</strong>接数据总线 <code>D0~D7</code>，<strong>奇地址体（高体）</strong>接 <code>D8~D15</code>。</li>
+            <li><strong>片内地址线连接（跳开 A0！）</strong>：32KB 芯片有 15 根地址线 <code>A14~A0</code>，分别接 CPU 的 <strong><code>A15~A1</code></strong>！</li>
+            <li><strong>高位地址译码</strong>：地址范围 <code>20000H ~ 2FFFFH</code>，高位 <code>A19~A16 = 0010B</code> 保持不变，且访存 <code>M/IO# = 1</code>，译码产生低有效组片选 <code>CS_group#</code>。</li>
+            <li><strong>RAM 奇偶体独立读写选通（与 ROM 的最大区别！）</strong>：
+              <br/>• 偶片片选：<code>CS_even# = CS_group# OR A0</code>（仅当 <code>A0=0</code> 时选中偶片写低字节或整字）；
+              <br/>• 奇片片选：<code>CS_odd# = CS_group# OR BHE#</code>（仅当 <code>BHE#=0</code> 时选中奇片写高字节或整字）；
+              <br/>• 两片 <code>OE#</code> 均接 <code>MEMR#</code>，<code>WE#</code> 均接 <code>MEMW#</code>。</li>
+          </ol>`
+      },
+      {
+        id: "j23", type: "设计题", tag: "第7章",
+        title: "8255A 方式 1 选通中断输出握手流程（OBF# / ACK# / INTR）与 BSR 置位开中断编程",
+        answer: `
+          <p><strong>1）A 口方式 1 输出 4 步硬件握手流程：</strong></p>
+          <ol class="clean-list">
+            <li>CPU 执行 <code>OUT</code> 将字节写入 A 口输出锁存器，硬件自动拉低 <strong><code>OBF# = 0</code>（PC7）</strong>通知外设“数据已备好”，同时清除 <code>INTR</code>；</li>
+            <li>外设检测到 <code>OBF# = 0</code> 后取走数据，并回送负脉冲应答信号 <strong><code>ACK# = 0</code>（PC6）</strong>；</li>
+            <li>8255A 收到 <code>ACK#</code> 后自动将 <code>OBF#</code> 恢复为高电平 <code>1</code>；</li>
+            <li>若内部中断允许触发器 <strong><code>INTE_A = 1</code>（由 PC6 按位置 1 控制！）</strong>，8255A 立即拉高 <strong><code>INTR = 1</code>（PC3）</strong>向 CPU 申请下一次发送中断！</li>
+          </ol>
+          <p><strong>2）初始化与 BSR 开中断汇编（设控制口 63H）：</strong></p>
+          <pre><code>; 方式字：A口方式1输出(1 01 0 0 0 0 0 B = A0H)
+MOV AL, 0A0H
+OUT 63H, AL
+; BSR 置位控制字（D7=0）：将 PC6(位号110)置1(D0=1)以开放 INTE_A -> 0000_1101B = 0DH
+MOV AL, 0DH
+OUT 63H, AL</code></pre>`
+      },
+      {
+        id: "j24", type: "汇编题", tag: "第4章",
+        title: "汇编综合实战：两 64 位无符号数相加（ADC 进位链）与字符串小写字母计数",
+        answer: `
+          <p><strong>1）多字节/多字高精度相加（核心：先 <code>CLC</code>，循环内用 <code>ADC</code>，且用 <code>INC/LEA</code> 保护 CF 不变！）：</strong></p>
+          <pre><code>; NUM1、NUM2 各占 4 个字（64位，低字在低地址），结果存 NUM1
+LEA SI, NUM1
+LEA DI, NUM2
+MOV CX, 4
+CLC                ; 首次相加前清 CF=0
+ADD_LP:
+  MOV AX, [SI]
+  ADC AX, [DI]     ; 带进位相加
+  MOV [SI], AX
+  INC SI           ; 注意：必须用 INC（不影响 CF），绝不能用 ADD SI, 2（会破坏 CF）！
+  INC SI
+  INC DI
+  INC DI
+  LOOP ADD_LP</code></pre>
+          <p><strong>2）统计字符串中 'a'~'z' 小写字母个数存 COUNT：</strong></p>
+          <pre><code>LEA SI, STR_BUF
+MOV CX, LEN
+XOR BL, BL         ; 计数器清零
+CNT_LP:
+  MOV AL, [SI]
+  CMP AL, 'a'
+  JB  NEXT_CH
+  CMP AL, 'z'
+  JA  NEXT_CH
+  INC BL           ; 落在 'a'~'z' 内计数+1
+NEXT_CH:
+  INC SI
+  LOOP CNT_LP
+MOV COUNT, BL</code></pre>`
       }
     ];
 
@@ -1702,6 +1828,66 @@ STI               ; 开中断！</code></pre>`
         q: "18. 74LS138 译码器正常输出有效低电平片选信号的前提条件是？",
         opts: ["A. G1=0, G2A=1, G2B=1", "B. G1=1, G2A=0, G2B=0", "C. G1=1, G2A=1, G2B=1", "D. 任意使能均可"],
         ans: 1, exp: "74LS138 的 G1 高电平有效，G2A 与 G2B 低电平有效，必须同时满足 G1=1、G2A=0、G2B=0。"
+      },
+      {
+        q: "19. 8086 CPU 内部 BIU 预取指令队列的容量为多少字节？",
+        opts: ["A. 4 字节", "B. 6 字节", "C. 8 字节", "D. 16 字节"],
+        ans: 1, exp: "8086 的指令队列为 6 字节（8088 为 4 字节），空出 ≥2 字节且总线空闲时 BIU 自动预取指令实现与 EU 并行。"
+      },
+      {
+        q: "20. 在 8086 寄存器间接寻址中，当方括号内使用 BP 作为基址寄存器（如 MOV AX, [BP+4]）且未加段超越时，默认访问哪个逻辑段？",
+        opts: ["A. 代码段 CS", "B. 数据段 DS", "C. 堆栈段 SS", "D. 附加段 ES"],
+        ans: 2, exp: "SP 与 BP 默认配合堆栈段 SS；BX、SI、DI 默认配合数据段 DS（串操作目的 DI 固定用 ES）。"
+      },
+      {
+        q: "21. 执行指令 INC BX 后，下列哪个标志位**绝对不会**受到影响？",
+        opts: ["A. ZF", "B. SF", "C. OF", "D. CF"],
+        ans: 3, exp: "INC 和 DEC 指令影响 ZF/SF/OF/PF/AF，但专门设计为不影响 CF，以便在多字节 ADC 循环中安全递增地址指针！"
+      },
+      {
+        q: "22. 下列 8086 存储器操作数寻址写法中，哪一项是**非法**的？",
+        opts: ["A. [BX+SI+10H]", "B. [BP+DI]", "C. [BX+BP]", "D. [DI+20H]"],
+        ans: 2, exp: "基址寄存器（BX/BP）最多选 1 个，变址寄存器（SI/DI）最多选 1 个，绝不允许 [BX+BP] 或 [SI+DI]！"
+      },
+      {
+        q: "23. 欲在不打断 8253 正常计数的情况下读取某通道当前计数值，应先向控制口写入 RL1 RL0 为何值的锁存命令字？",
+        opts: ["A. 00", "B. 01", "C. 10", "D. 11"],
+        ans: 0, exp: "RL1 RL0 = 00 表示将当前计数执行单元 CE 的值瞬间锁存到输出锁存器 OL 中供 CPU 稳定读取。"
+      },
+      {
+        q: "24. 在 8255A 方式 1 中断工作时，用于设置/清除内部中断允许触发器 INTE 的控制字是？",
+        opts: [
+          "A. 方式选择控制字（D7=1）",
+          "B. C 口按位置 1 / 清 0 控制字 BSR（D7=0）",
+          "C. 写入 A 口数据",
+          "D. 8259A 的 ICW4"
+        ],
+        ans: 1, exp: "8255A 方式 1/2 内部 INTE 位借用 C 口对应引脚（PC4/PC6/PC2），必须向控制口写 D7=0 的 BSR 位控字开启或关闭！"
+      },
+      {
+        q: "25. 两片 8259A 级联（1 主 1 从）且工作在非自动 EOI 模式下，当从片上的某级中断服务程序执行完毕返回前，应如何发送 EOI（20H）命令？",
+        opts: [
+          "A. 仅向主片偶口发 20H",
+          "B. 仅向从片偶口发 20H",
+          "C. 先向从片偶口发 20H，再向主片偶口发 20H（主从两片都必须发！）",
+          "D. 向奇地址口发 20H"
+        ],
+        ans: 2, exp: "从片中断触发时，从片和主片的 ISR 对应位均被置 1，因此返回前必须分别向从片偶口和主片偶口各发送一次 20H 清除 ISR。"
+      },
+      {
+        q: "26. 8251A 异步通信模式下，初始化时若需通过软件命令执行内部复位，应向控制口（C/D#=1）写入什么命令字？",
+        opts: ["A. 20H", "B. 40H", "C. 4EH", "D. 15H"],
+        ans: 1, exp: "8251A 操作命令字 D6=IR（内部复位），写 40H（0100_0000B）可使芯片复位返回等待写入方式字的状态。"
+      },
+      {
+        q: "27. 8086 工作在最小模式（MN/MX# = +5V）下，外设/DMA 控制器向 CPU 申请总线控制权及 CPU 批准应答所用的一对引脚是？",
+        opts: ["A. INTR 与 INTA#", "B. HOLD 与 HLDA", "C. RQ#/GT0#", "D. RD# 与 WR#"],
+        ans: 1, exp: "最小模式使用 HOLD（总线保持请求）和 HLDA（总线保持应答）实现 DMA 总线交接；最大模式改用双向引脚 RQ#/GT#。"
+      },
+      {
+        q: "28. 用 8086 扩展 16 位 RAM 时，某条指令仅向奇地址单元写入 1 个字节（高 8 位数据总线 D15~D8），此时总线信号 (BHE#, A0) 应为？",
+        opts: ["A. (0, 0)", "B. (0, 1)", "C. (1, 0)", "D. (1, 1)"],
+        ans: 1, exp: "BHE#=0 选通高 8 位奇地址体，A0=1 屏蔽低 8 位偶地址体，故 (BHE#, A0) = (0, 1) 专用于访问高 8 位奇地址字节！"
       }
     ];
 

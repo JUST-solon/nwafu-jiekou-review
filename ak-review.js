@@ -156,11 +156,11 @@
     }
 
     const tabIcons = {
-      questions: ["a00", "a06", "mofu",  "重点真题与大题 (17)"],
+      questions: ["a00", "a06", "mofu",  "重点真题与大题 (24)"],
       knowledge: ["a02", "b06", "study", "九章知识点精讲 (16)"],
       tools:     ["a05", "b05", "shock", "控制字与译码工具"],
       blanks:    ["b11", "b15", "shock", "控制字与代码填空"],
-      quiz:      ["a04", "a08", "hop",   "考前易错速测 (18题)"],
+      quiz:      ["a04", "a08", "hop",   "考前易错速测 (28题)"],
       artbook:   ["b03", "b07", "mofu",  "1080P 画廊 & Q版图鉴"],
     };
     document.querySelectorAll("#navTabs .nav-tab").forEach((tab) => {
